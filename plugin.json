@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "agentic-harness",
+  "displayName": "Agentic Harness",
+  "version": "1.0.0",
+  "description": "Fryxell-style agentic harness backbone: DAG plan tracking, budget pressure control, and 8 phase-aligned subagents (explore, plan, worker, critic, promoter).",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "/harness Implement a new feature end-to-end with explore, plan, worker, critic, and promoter phases",
+    "Show the current harness plan status and budget pressure for this workspace",
+    "Run @oracle to plan a DAG and @fixer to execute the verified nodes"
+  ],
+  "author": {
+    "name": "Ahmad Sofyan",
+    "url": "https://github.com/asofyan"
+  },
+  "homepage": "https://github.com/asofyan/pi-agentic-harness",
+  "repository": "https://github.com/asofyan/pi-agentic-harness",
+  "license": "MIT",
+  "keywords": [
+    "harness",
+    "fryxell",
+    "subagents",
+    "dag",
+    "planning",
+    "orchestration"
+  ]
+}

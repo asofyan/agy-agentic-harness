@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "harness": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/scripts/mcp-server.mjs"
+      ],
+      "tools": {
+        "harness_plan_open": { "eager": true },
+        "harness_add_node": { "eager": true },
+        "harness_node_status": { "eager": true },
+        "harness_plan_status": { "eager": true },
+        "harness_plan_report": { "eager": true }
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+.DS_Store
+.harness/
+node_modules/
+*.log
