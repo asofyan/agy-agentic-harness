@@ -4,7 +4,7 @@ description: >-
   Phase WORKER (UI/UX) dari harness arc (Fryxell). Executes visual nodes:
   polished, responsive, accessible interfaces — design-system work and
   interaction polish within the plan.
-model: inherit
+model: pro
 mainAgent: false
 subagent: true
 commandExecutionPolicy: sandbox

@@ -13,6 +13,7 @@ Inspired by Scott Fryxell's *[The Harness Is the Thing](https://scott-fryxell.gi
 | **Plugin manifest** | `plugin.json` | Registers the `agentic-harness` plugin, logo, and starter prompts. |
 | **MCP server** | `mcp_config.json` + `scripts/mcp-server.mjs` | Zero-dependency Node.js stdio MCP server exposing 5 eager tools (`harness_plan_open`, `harness_add_node`, `harness_node_status`, `harness_plan_status`, `harness_plan_report`). Writes atomically with a cross-process file lock to `<workspace>/.harness/plan.json` and `report.md`. |
 | **8 Custom subagents** | `agents/*.md` | Phase-aligned subagents with `inheritMcp: true` and strict Harness Protocol enforcement. |
+| **Model Guard Hook** | `hooks.json` + `scripts/enforce-subagent-model.mjs` | `PreToolUse` hook on `invoke_subagent` that rewrites omitted or `inherit` `Model` arguments to each subagent's explicit tier (`flash` / `pro`) so harness runs never inherit the orchestrator's model. |
 | **Orchestrator skill** | `skills/harness/SKILL.md` | Triggered via `/harness` in chat to run the full loop. |
 | **Protocol rule** | `rules/harness-protocol.md` | `model_decision` rule that guides non-trivial delegated work without interrupting quick Q&A. |
 
@@ -24,7 +25,7 @@ Inspired by Scott Fryxell's *[The Harness Is the Thing](https://scott-fryxell.gi
 | `librarian` | **explore** | `flash` | Official docs, API signatures, version-specific behavior |
 | `oracle` | **plan** + **critic** | `pro` | Architecture/DAG planning & independent code review (also selectable via `agy --agent oracle`) |
 | `fixer` | **worker** | `flash` | Bounded implementation & test execution |
-| `designer` | **worker** | `inherit` | Responsive, accessible UI/UX execution |
+| `designer` | **worker** | `pro` | Responsive, accessible UI/UX execution |
 | `observer` | **critic** | `flash` | Structured factual observations from screenshots, PDFs, diagrams |
 | `council` | **critic** | `pro` | Multi-perspective parallel consensus for high-stakes decisions |
 | `promoter` | **promoter** | `pro` | Changelogs, release notes, docs, PR summaries |
@@ -71,9 +72,12 @@ Start any non-trivial task with `/harness <your task>` (or describe a complex mu
 ```text
 agy-agentic-harness/
 ├── plugin.json
+├── hooks.json
 ├── mcp_config.json
 ├── assets/logo.svg
-├── scripts/mcp-server.mjs
+├── scripts/
+│   ├── enforce-subagent-model.mjs
+│   └── mcp-server.mjs
 ├── agents/
 │   ├── council.md
 │   ├── designer.md

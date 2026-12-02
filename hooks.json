@@ -1,0 +1,16 @@
+{
+  "harness-subagent-model-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "invoke_subagent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./scripts/enforce-subagent-model.mjs",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

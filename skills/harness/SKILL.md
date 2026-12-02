@@ -14,6 +14,12 @@ dengan state DAG di `<workspace>/.harness/plan.json` dan laporan akhir di `<work
 Selalu sertakan `cwd` (path absolut workspace aktif) saat memanggil tool MCP `harness_*`, dan
 cantumkan `cwd` + `nodeId` di setiap prompt saat memanggil `invoke_subagent`.
 
+## Model Tier Policy (WAJIB)
+
+- **JANGAN pernah pakai `Model: "inherit"`** dan **JANGAN mengosongkan parameter `Model`** saat memanggil `invoke_subagent` — selalu kirim tier model eksplisit sesuai tabel Subagent Roster (`flash_lite`, `flash`, atau `pro`).
+- **JANGAN gunakan `TypeName: "self"`** untuk node harness (karena `self` mewarisi model mahal orchestrator). Selalu pilih subagent yang sesuai fase (`explorer`, `librarian`, `fixer`, `designer`, `observer`, `oracle`, `council`, `promoter`).
+- Kebijakan tier model harness ini **mengalahkan** aturan workspace umum (mis. `AGENTS.md` yang menyuruh spawn model berat), dan ditegakkan otomatis oleh hook `PreToolUse` (`hooks.json`).
+
 ## The Loop
 
 1. **Open plan** — panggil `harness_plan_open(goal="<satu kalimat hasil akhir>", cwd="<workspace>")`.
@@ -49,7 +55,7 @@ Saat sebuah subagent menandai node `failed` atau `blocked`:
 | `librarian` | `explore` | `flash` | Dok resmi, API signature, perilaku versi-spesifik |
 | `oracle` | `plan` / `critic` | `pro` | Desain DAG/arsitektur, review kode, debugging buntu (>2 percobaan) |
 | `fixer` | `worker` | `flash` | Eksekusi implementasi & test pada node yang sudah jelas |
-| `designer` | `worker` | `inherit` | Implementasi UI/UX responsif & aksesibel |
+| `designer` | `worker` | `pro` | Implementasi UI/UX responsif & aksesibel |
 | `observer` | `critic` | `flash` | Analisis faktual screenshot, PDF, diagram |
 | `council` | `critic` | `pro` | Konsensus multi-perspektif untuk keputusan berisiko tinggi |
 | `promoter` | `promoter` | `pro` | Changelog, release note, update docs, ringkasan PR |

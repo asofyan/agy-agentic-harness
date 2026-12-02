@@ -32,6 +32,7 @@ const SERVER_INSTRUCTIONS = [
   "Agentic Harness backbone (Fryxell/data4sci loop): explore -> plan -> worker -> critic -> promoter.",
   "Always pass `cwd` (workspace root absolute path) when calling harness_* tools so state is stored in `<workspace>/.harness/plan.json`.",
   "Track every delegated unit of work as a DAG node with dependencies and concrete acceptance criteria.",
+  "When delegating via `invoke_subagent`, always use the phase-aligned harness subagent and pass its explicit `Model` tier (`flash` or `pro`), never `inherit` and never `TypeName: \"self\"`.",
 ].join(" ");
 
 const DEFAULTS = {
@@ -47,6 +48,17 @@ const VALID_ROLES = new Set([
   "promoter",
   "support",
 ]);
+
+const ROLE_DEFAULT_MODEL = {
+  explore: "flash",
+  worker: "flash",
+  support: "flash",
+  plan: "pro",
+  critic: "pro",
+  promoter: "pro",
+};
+
+const EXPLICIT_MODELS = new Set(["flash_lite", "flash", "pro"]);
 
 const VALID_STATUSES = new Set([
   "running",
@@ -153,6 +165,7 @@ function snapshot(cwd) {
     nodes: nodes.map((n) => ({
       id: n.id,
       role: n.role,
+      model: n.model ?? ROLE_DEFAULT_MODEL[n.role] ?? "flash",
       status: n.status,
       deps: n.deps,
       acceptance: n.acceptance,
@@ -390,13 +403,17 @@ async function handleToolCall(name, args = {}) {
           return textResult(`Node ${args.nodeId} sudah ada — skip. ${JSON.stringify(snapshot(cwd))}`);
         }
         validateDepsAndCycles(plan.nodes, args.nodeId, deps);
+        const normalizedModel =
+          typeof args.model === "string" && EXPLICIT_MODELS.has(args.model.trim())
+            ? args.model.trim()
+            : ROLE_DEFAULT_MODEL[args.role] ?? "flash";
         plan.nodes[args.nodeId] = {
           id: args.nodeId,
           role: args.role,
           task: args.task,
           deps,
           acceptance: args.acceptance,
-          model: args.model,
+          model: normalizedModel,
           status: "pending",
         };
         savePlan(cwd, plan);
